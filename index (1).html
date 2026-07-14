@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spy Mission — STM Target CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Archivo:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F1F3EE;
+  --card:#FBFCFA;
+  --ink:#1B2A23;
+  --ink-soft:#4C5E55;
+  --line:#D6DCD4;
+  --spruce:#2E5E4E;
+  --prime:#2E5E4E;
+  --look:#8A6D1E;
+  --monitor:#5A6B8C;
+  --verify:#A05A2C;
+  --no:#8B8F8A;
+  --mono:'Spline Sans Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Archivo',sans-serif;font-size:15px;line-height:1.5;padding:0 0 64px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+header{border-bottom:2px solid var(--ink);background:var(--paper);padding:36px 0 0}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft)}
+h1{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(44px,6vw,72px);line-height:.95;letter-spacing:.01em;text-transform:uppercase;margin:6px 0 10px}
+h1 .accent{color:var(--spruce)}
+.sub{max-width:720px;color:var(--ink-soft);font-size:15px}
+.tally{display:flex;flex-wrap:wrap;gap:0;margin-top:26px;border-top:1px solid var(--line)}
+.tally button{flex:1 1 140px;background:none;border:none;border-right:1px solid var(--line);padding:14px 16px 16px;text-align:left;cursor:pointer;font-family:inherit;transition:background .15s}
+.tally button:last-child{border-right:none}
+.tally button:hover{background:#E8ECE6}
+.tally button.on{background:var(--ink);color:#F1F3EE}
+.tally .num{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:34px;line-height:1;display:block}
+.tally .lbl{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-top:4px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:26px 0 8px}
+.search{flex:1 1 260px;max-width:380px;position:relative}
+.search input{width:100%;padding:10px 14px;border:1.5px solid var(--ink);background:var(--card);font-family:var(--mono);font-size:13px;color:var(--ink);border-radius:2px}
+.search input:focus{outline:2px solid var(--spruce);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--ink);background:var(--card);padding:7px 14px;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-radius:2px;color:var(--ink);transition:all .12s}
+.chip:hover{background:#E8ECE6}
+.chip.on{background:var(--ink);color:#F1F3EE}
+.count-line{font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin:14px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--no);padding:20px 22px 18px;display:flex;flex-direction:column;gap:12px;border-radius:2px}
+.card[data-tier="prime"]{border-left-color:var(--prime)}
+.card[data-tier="look"]{border-left-color:var(--look)}
+.card[data-tier="monitor"]{border-left-color:var(--monitor)}
+.card[data-tier="verify"]{border-left-color:var(--verify)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card h2{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:24px;line-height:1.05;text-transform:uppercase;letter-spacing:.01em}
+.loc{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-top:3px}
+.tier-chip{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:2px;color:#fff;white-space:nowrap;flex:none;margin-top:2px}
+.t-prime{background:var(--prime)} .t-look{background:var(--look)} .t-monitor{background:var(--monitor)} .t-verify{background:var(--verify)} .t-no{background:var(--no)}
+.what{font-size:14px;color:var(--ink)}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:11px 0}
+.fact .k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.fact .v{font-size:13.5px;font-weight:600;margin-top:1px}
+.fact .v .est{font-weight:400;color:var(--ink-soft);font-size:11px}
+.angle{font-size:13px;color:var(--ink-soft)}
+.angle b{color:var(--ink)}
+.contact{background:#EDF1EB;border:1px solid var(--line);border-radius:2px;padding:10px 12px;font-family:var(--mono);font-size:12px;line-height:1.7;color:var(--ink)}
+.contact .ck{letter-spacing:.12em;text-transform:uppercase;font-size:9.5px;color:var(--ink-soft);display:block;margin-bottom:2px}
+.contact a{color:var(--spruce);text-decoration:none;font-weight:600}
+.contact a:hover{text-decoration:underline}
+.contact .unv{color:var(--verify);font-size:10.5px}
+.cat-tag{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--spruce);border:1px solid var(--spruce);padding:2px 7px;border-radius:2px;align-self:flex-start}
+footer{margin-top:40px;border-top:1px solid var(--line);padding-top:16px;font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);line-height:1.7}
+@media (max-width:640px){.grid{grid-template-columns:1fr}.facts{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="eyebrow">STM Holdings · Deal Sourcing · Roaring Fork Valley &amp; Western Slope · Compiled July 2026</div>
+    <h1>Spy <span class="accent">Mission</span></h1>
+    <p class="sub">38 businesses spotted around the Valley, researched and triaged into a working CRM. Revenue figures are estimates from headcount, industry norms, and third-party data unless noted — treat every number as a placeholder until you see a P&amp;L.</p>
+    <div class="tally" id="tally"></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="controls">
+    <div class="search"><input id="q" type="text" placeholder="Search name, owner, town, keyword…" aria-label="Search targets"></div>
+    <div class="chips" id="catChips"></div>
+  </div>
+  <div class="count-line" id="countLine"></div>
+  <div class="grid" id="grid"></div>
+  <footer>
+    SOURCES: Spy Mission doc (web-researched) + Aspen Business CRM Airtable (team estimates) &middot; company sites, BBB, Yelp, chamber directories, LinkedIn/ZoomInfo/D&amp;B, local press. "~" = estimate, not verified. Contacts are publicly listed business lines/emails; items marked ⚠ are inferred and unverified — confirm before outreach. Tier definitions — <b>PRIME</b>: fits an STM vertical, right size, owner-operated. <b>WORTH A LOOK</b>: attractive but needs an angle or more info. <b>MONITOR</b>: interesting, wrong timing/size or recently traded. <b>VERIFY</b>: couldn't confirm which business this is. <b>NOT A TARGET</b>: national/public/institutional/municipal ownership.
+  </footer>
+</div>
+
+<script>
+const TIERS = {
+  prime:{label:"Prime Target",color:"var(--prime)",cls:"t-prime"},
+  look:{label:"Worth a Look",color:"var(--look)",cls:"t-look"},
+  monitor:{label:"Monitor",color:"var(--monitor)",cls:"t-monitor"},
+  verify:{label:"Verify",color:"var(--verify)",cls:"t-verify"},
+  no:{label:"Not a Target",color:"var(--no)",cls:"t-no"}
+};
+
+const DATA = [
+{name:"A&M Auto & Alignment",loc:"190 Fiou Ln, Basalt",cat:"Automotive",tier:"prime",what:"Independent auto repair & alignment shop.",rev:"~$0.5–1.5M",emp:"~2–5",founded:"Unknown",age:"Unknown",owner:"Not public — small independent",angle:"Sits in the same Basalt cluster as Basalt Quick Lube and High Tone. Small tuck-in for the automotive roll-up; alignment capability would complement ATA's service mix."},
+{name:"Nelson's Auto Body",loc:"6776 Hwy 82, Glenwood Springs",cat:"Automotive",tier:"prime",what:"Family-owned collision repair & refinish shop; OEM-certified (Subaru, Honda, Chrysler, Hyundai, Ford incl. aluminum).",rev:"~$2–4M",emp:"~10–20",founded:"1985",age:"~41 yrs",owner:"Al Nelson (founder); son Scott GM since 2004",angle:"Collision is the natural adjacency to ATA's mechanical work — insurance-paid revenue, OEM certs are a moat. Founder is succession-age with son already running it; could be a buy or a generational-transition conversation."},
+{name:"Mountain Pest Control",loc:"3758 Hwy 82, Glenwood Springs",cat:"Home Services",tier:"prime",what:"Full-service pest management, Aspen to Grand Junction to Summit County. Techs with 10–40 yr tenure.",rev:"~$3–6M",emp:"~20–40",founded:"1977",age:"~49 yrs",owner:"Chris & Becky Harvey (BBB also lists Dale Nesbit as pres.)",angle:"Textbook essential-service: recurring contracts, route density, 49-year brand, dominant Western Slope coverage. Pest control trades at premium multiples for a reason. One of the strongest names on this list."},
+{name:"Epic Custom Glass",loc:"3501 Grand Ave, Glenwood Springs",cat:"Home Services",tier:"prime",what:"High-end custom residential glass — showers, frameless enclosures, mirrors, railings — serving Aspen & the RFV.",rev:"~$2.5–5M",emp:"15 (self-reported; largest glass co. in Glenwood)",founded:"Jul 2008",age:"~18 yrs",owner:"Shaun & Christy Spencer",angle:"Grew from 2 to 15 people; rides Aspen luxury construction spend. Owner-operated with a real crew and shop. Strong candidate if STM opens a construction-services vertical."},
+{name:"B&R Septic & Drain",loc:"Carbondale",cat:"Waste & Septic",tier:"prime",what:"Septic pumping/cleaning, inspections, sewer & drain cleaning, line locating. 40+ yrs in the valley.",rev:"~$1–2M",emp:"~5–8",founded:"~1983",age:"~43 yrs",owner:"Family-owned (name not public; Linda runs office)",angle:"Directly adjacent to the CSS thesis — same customers, same trucks-and-tanks economics. Deep repeat-customer base. Could be a CSS tuck-in later or a standalone starter in the waste vertical."},
+
+{name:"Bethel Party Rentals",loc:"5447 CR 154, Glenwood Springs",cat:"Events & Rentals",tier:"look",what:"Tent & event rentals (Losberger tents, tables, chairs, catering equipment). 1,000+ rentals/yr; grew 500% in first six years; 12,000 sq ft facility.",rev:"~$2–4M",emp:"11–50",founded:"2005",age:"~21 yrs",owner:"Jefferson Cardoso & Martin Herrera (co-founders)",angle:"Events is one of the illustrative STM verticals. Two founders who built it from a layoff story — strong culture and founder pride; would need a respectful, relationship-first approach. Pairs naturally with Premier as a two-target vertical map."},
+{name:"Premier Party Rental",loc:"894 Hwy 133, Carbondale",cat:"Events & Rentals",tier:"look",st:"2 - Sent",what:"Largest event rental company in the RFV — tents, tables, china, linens, kitchen equipment. Serves Aspen to Vail.",rev:"~$1–2M rev · ~$100–300K EBITDA (est.)",emp:"~10–25",founded:"2010",age:"~16 yrs",owner:"GM Kayli Pace runs it day-to-day; an owner reportedly passed away at 50",angle:"Outreach already sent (Airtable). The reported owner death likely puts the estate in transition — handle with genuine care and patience, but it is exactly when a thoughtful local buyer matters. Pairs with Bethel as a two-target events vertical."},
+{name:"Ajax Pool & Spa",loc:"155 Southside Dr, Basalt",cat:"Home Services",tier:"look",what:"Jacuzzi dealer + pool/hot-tub service, cleaning & repair; 5,000 sq ft showroom; residential & commercial (hotels).",rev:"~$2–4M",emp:"~7–12",founded:"1993",age:"~33 yrs",owner:"Patrick & Juliet 'Jacuzzi Julie' Phelps",angle:"Juliet has been selling spas since the 1970s — clear succession horizon. Service contracts are the recurring gem inside a retail wrapper. Worth a coffee; the retail/inventory side needs scrutiny."},
+{name:"Western Refrigeration & Heating",loc:"165–175 Southside Dr, Basalt",cat:"Home Services",tier:"look",what:"HVAC + commercial refrigeration (walk-ins, wine cellars) contractor, Aspen to Glenwood, since 1979.",rev:"~$1–2M rev · ~$150–300K EBITDA (est.)",emp:"~5–10",founded:"1979",age:"~47 yrs",owner:"Todd & Jill Brewer — purchased 2019 from Gary, Randy & Bev",angle:"CORRECTION vs. earlier research: Gary Beach is the PRIOR owner — Todd & Jill Brewer bought the business in 2019. That resets the succession clock (~7 yrs in), so this is a relationship-build, not an imminent exit. Still a proven HVAC category, next door to Ajax on Southside Dr."},
+{name:"Basalt Mini Storage",loc:"400 W Cody Ln + 101 Horizon Loop, Basalt",cat:"Storage & Real Estate",tier:"look",what:"Self-storage, two Basalt facilities incl. climate-controlled buildings; gated, video-monitored.",rev:"~$0.7–1.5M",emp:"~2–4",founded:"~early 2000s (20+ yrs)",age:"~20–25 yrs",owner:"Locally owned; owner not public",angle:"Storage in a supply-constrained valley = pricing power ($225 for a 10x10 with waitlists). This is really a real-estate deal; would likely want an OpCo/PropCo structure like Carbondale Car Care."},
+{name:"Colorado Chimney & Duct Works",loc:"Carbondale",cat:"Home Services",tier:"look",what:"Chimney, furnace, dryer-vent & gutter cleaning with a Hypervac truck; RFV since 1986, expanding to Denver.",rev:"~$0.5–1M",emp:"~2–5",founded:"1986",age:"~40 yrs",owner:"John Eaton",angle:"Small but pure recurring-service revenue with mandatory-maintenance demand (fire safety). Cheap tuck-in for a home-services platform; the Denver expansion hints at owner ambition or distraction."},
+{name:"Aspen Overhead Door",loc:"155 Park Ave, Basalt",cat:"Home Services",tier:"look",what:"Garage doors, openers & automated gate systems, RFV + Edwards, since 1987. LiftMaster/Genie dealer.",rev:"~$0.3–0.8M",emp:"~2–4",founded:"1987–88",age:"~38 yrs",owner:"Not public — small Inc.",angle:"Kenny's just got bought by Prutch's (see Monitor), proving door consolidation is live in this market. Aspen Overhead is the last small independent standing — either a tuck-in for STM or it gets absorbed by Prutch's."},
+{name:"Helpers Disaster Restoration",loc:"Basalt",cat:"Home Services",tier:"look",what:"24/7 water/fire/mold/sewage restoration + asbestos testing, Aspen to Rifle. IICRC-certified firm.",rev:"~$1.5–3M",emp:"~8–15",founded:"Unknown (est. 2010s)",age:"Unknown",owner:"Red Cunningham",angle:"Insurance-paid work = low price sensitivity, high margins, emergency demand. Restoration is one of the best-margin home-service niches. Verify age and scale."},
+{name:"Alpine Tire Co",loc:"2750 S Glen Ave, Glenwood Springs",cat:"Automotive",tier:"look",what:"Tire shop + full auto repair (NAPA AutoCare). Fleet accounts.",rev:"~$2–4M",emp:"~8–15",founded:"~2010 (acquired May 2020)",age:"~16 yrs",owner:"Paul Bartsch (also owns Avon Auto & Truck)",angle:"Owner is himself a two-shop consolidator — he bought Alpine in 2020. That makes him either a future seller of a tidy two-shop package, a competitor for your targets, or a guy worth knowing. Get the relationship going either way."},
+
+{name:"Kenny's Overhead Doors",loc:"702 Buckhorn Dr, Rifle",cat:"Home Services",tier:"monitor",what:"Garage door install/repair, residential + commercial + hangar doors, statewide reach. 40,000+ jobs completed.",rev:"~$3–6M",emp:"~15–30",founded:"1991",age:"~35 yrs",owner:"SOLD — acquired by Prutch's Garage Door, Oct 2024",angle:"Already traded. Kenny's had itself rolled up Vail Valley Garage Door and County Door before selling — a completed mini-roll-up in your backyard. Study it as a comp: what Prutch's paid and how integration goes tells you what a doors vertical is worth."},
+{name:"Valley Lumber",loc:"Basalt + Rifle (+ rail reload, W. Rifle)",cat:"Distribution & Supply",tier:"monitor",what:"Independent lumber & building-materials dealer with pro delivery fleet across Western CO.",rev:"~$20–40M",emp:"~40–80",founded:"1978",age:"~48 yrs",owner:"Independently/locally owned (principals not public)",angle:"Exactly the kind of $20–30M-revenue Valley business the long-term thesis says STM can eventually self-fund. Too big for now; perfect second-vertical-raise candidate. Keep warm."},
+{name:"R&H Mechanical",loc:"Eagle, CO",cat:"Home Services",tier:"monitor",what:"Full mechanical contractor (plumbing/HVAC) serving the Eagle Valley.",rev:"~$5–10.5M rev · ~$100–450K EBITDA (est.)",emp:"~30–60",founded:"~1990s",age:"~30 yrs",owner:"Dave Young",angle:"Larger commercial mechanical contractor — Vail Valley market, likely bonded commercial work. Above tuck-in size; more a platform for a raise-funded services vertical."},
+{name:"Isberian Rug Company",loc:"Aspen + Basalt",cat:"Retail & Specialty",tier:"monitor",what:"5th-generation rug sales, cleaning, repair & restoration; only full-service rug facility in CO; 6,000-rug inventory.",rev:"~$2–5M",emp:"~8–15",founded:"1898 (Valley since 1967)",age:"128 yrs (59 in the Valley)",owner:"Stephan & Heather Isberian; daughters Taline & Anahid",angle:"The cleaning/service side is a hidden recurring-revenue business inside a retail store. But succession is already handled internally (5th gen active) — low probability of sale. Beautiful business, wrong seller timing."},
+
+{name:"ReUp (reup.com?)",loc:"Remote / unclear",cat:"Unclassified",tier:"verify",what:"Ambiguous — at least four companies use the ReUp name (real-estate renovation franchise, loyalty SaaS, prepaid mobile, education). None is clearly a Valley business.",rev:"—",emp:"—",founded:"—",age:"—",owner:"—",angle:"Need your context: what was the business you actually saw or heard about? The note said 'Remote' — if it's the ReUp Living renovation franchise, that's a franchise-buy question, not an acquisition."},
+{name:"All Seasons Auto Spa",loc:"Glenwood Springs? (unverified)",cat:"Automotive",tier:"verify",what:"Likely a car wash / detailing operation, but no business under this exact name confirmed in the Valley. Closest matches: Glenwood Carwash Conoco, Sunburst Car Care (Carbondale).",rev:"—",emp:"—",founded:"—",age:"—",owner:"—",angle:"Wash/detail would bolt onto the automotive vertical nicely (ATA cross-sell). Confirm the exact name/location and it can be run down."},
+{name:"American Plumbing & Heating",loc:"Unverified",cat:"Home Services",tier:"verify",what:"Could not confirm which American Plumbing & Heating this refers to — several across CO; none clearly anchored in the RFV.",rev:"—",emp:"—",founded:"—",age:"—",owner:"—",angle:"Plumbing/HVAC fits the home-services thesis perfectly if it's local. Need the town or a phone number."},
+{name:"American (?) — Glenwood",loc:"Glenwood Springs",cat:"Unclassified",tier:"verify",what:"Flagged as uncertain in the original note ('American — something in Glenwood'). Candidates: American National Bank, American Furniture, or the plumbing outfit above.",rev:"—",emp:"—",founded:"—",age:"—",owner:"—",angle:"Next drive through Glenwood, grab the full name off the sign and it can be profiled."},
+{name:"Ecos",loc:"Likely Aspen/Denver",cat:"Home Services",tier:"verify",what:"Most likely ECOS Environmental & Disaster Restoration (Aspen-founded restoration/abatement firm) — unconfirmed.",rev:"—",emp:"—",founded:"—",age:"—",owner:"—",angle:"If it's ECOS Environmental, it's a direct Helpers competitor — profiling both would map the whole Valley restoration niche. Confirm and it can be built out."},
+{name:"Roaring Fork Rentals",loc:"Glenwood Springs",cat:"Events & Rentals",tier:"look",what:"Equipment/tool rental operation serving the mid-valley since 1983 — one of only two general rental houses alongside Aspen Rent-All.",rev:"~$2.1–4.5M rev · ~$50–680K EBITDA (est.)",emp:"~11–50",founded:"1983",age:"~43 yrs",owner:"Jeffery Orosz",angle:"RESOLVED from the verify pile — this is Jeffery Orosz's 43-year Glenwood equipment rental operation. Rental has utilization-driven, asset-backed economics; pairs with Aspen Rent-All as the duopoly map of a rentals vertical."},
+
+{name:"Roaring Fork Valley Co-op",loc:"0760 Hwy 133, Carbondale",cat:"Retail & Ag",tier:"no",what:"Diversified ag co-op: hardware (True Value), feed, workwear, propane, 24-hr Cenex fuel.",rev:"~$8–15M",emp:"~25–50",founded:"1950",age:"~76 yrs",owner:"Member-owned cooperative (elected board)",angle:"Great business, wrong structure — a member-owned co-op can't be bought conventionally. A demutualization/asset deal is theoretically possible but politically radioactive in Carbondale. Admire from afar."},
+{name:"George T. Sanders",loc:"Denver HQ; Glenwood branch",cat:"Distribution & Supply",tier:"no",what:"Plumbing & heating supply wholesaler, family-owned, multiple CO branches since 1949.",rev:"~$50M+",emp:"100+",founded:"1949",age:"~77 yrs",owner:"Sanders family (Denver)",angle:"Regional multi-branch distributor — far above check size and not a Valley-anchored decision. Useful as a supplier relationship, not a target."},
+{name:"RAC Transport",loc:"Denver (serves Western Slope)",cat:"Logistics",tier:"no",what:"Regional LTL trucking carrier, family-owned, ~50+ yrs.",rev:"~$30M+",emp:"200+",founded:"~1972",age:"~54 yrs",owner:"Family-owned (Denver)",angle:"Asset-heavy regional carrier headquartered on the Front Range. Neither size nor geography fits."},
+{name:"Charles D. Jones Co",loc:"Denver HQ; regional branches",cat:"Distribution & Supply",tier:"no",what:"HVAC/hydronics & plumbing wholesale distributor across the Mountain West.",rev:"~$100M+ (est.)",emp:"200+",founded:"~1936 (est.)",age:"~90 yrs",owner:"Privately held, Denver-based",angle:"Large regional distributor. Supplier, not target."},
+{name:"Cadogan Tate",loc:"London / NYC / LA (Aspen service)",cat:"Logistics",tier:"no",what:"International luxury moving & fine-art logistics.",rev:"$100M+ class",emp:"500+",founded:"1977",age:"~49 yrs",owner:"International private group",angle:"Global fine-art mover that services Aspen clients. Interesting DDMS competitor intel — they show what the top of the Aspen moving market pays for — but not a target."},
+{name:"CapCo Tile & Stone",loc:"Denver HQ; Basalt/Glenwood showroom",cat:"Distribution & Supply",tier:"no",what:"Colorado tile & stone distributor with multiple Front Range + mountain showrooms.",rev:"~$20M+ (est.)",emp:"50+",founded:"~1970s (est.)",age:"~50 yrs",owner:"Privately held, Denver-based",angle:"Multi-branch distributor anchored in Denver. The Basalt showroom is a branch, not a business you can buy."},
+{name:"Rexel",loc:"Global (branch network)",cat:"Distribution & Supply",tier:"no",what:"Global electrical products distributor.",rev:"€19B+ global",emp:"26,000+",founded:"1967",age:"~59 yrs",owner:"Public (Euronext: RXL)",angle:"Publicly traded multinational. Not applicable."},
+{name:"Builders FirstSource",loc:"National (local yards)",cat:"Distribution & Supply",tier:"no",what:"Largest U.S. supplier of building materials & manufactured components.",rev:"$17B+ national",emp:"28,000+",founded:"1998 (roll-up)",age:"~28 yrs",owner:"Public (NYSE: BLDR)",angle:"Public giant. Its local presence is, however, the competitive backdrop for Valley Lumber — relevant context for that file."},
+{name:"Core & Main",loc:"National (local branches)",cat:"Distribution & Supply",tier:"no",what:"Waterworks, fire protection & infrastructure products distributor.",rev:"$7B+ national",emp:"5,500+",founded:"2017 spin-out (roots to 1874)",age:"—",owner:"Public (NYSE: CNM)",angle:"Public. Not applicable."},
+{name:"Go Rentals",loc:"National (Aspen/Eagle airports)",cat:"Automotive",tier:"no",what:"Premium/FBO-focused car rental company.",rev:"$100M+ class",emp:"500+",founded:"1995",age:"~31 yrs",owner:"Private national (Newport Beach, CA)",angle:"National operator at the private-aviation niche. Not acquirable at STM scale; mildly interesting as an ATA fleet-service prospect."},
+{name:"Roaring Fork Senior Living",loc:"2800 Midland Ave, Glenwood Springs",cat:"Healthcare & RE",tier:"no",what:"84-unit assisted living + memory care — largest senior community in the tri-county region (78,120 sq ft).",rev:"~$6–10M",emp:"~60–100",founded:"Opened 2017",age:"~9 yrs",owner:"Ascent Living Communities (Tom & Susie Finley) w/ Dillin Corp, since 2022",angle:"Institutionally owned and traded hands only ~3.5 years ago. Also a licensed-healthcare operating model far outside STM's playbook. Pass."},
+{name:"Discount Tire",loc:"National (Glenwood store)",cat:"Automotive",tier:"no",what:"Largest independent tire retailer in the U.S.",rev:"$7B+ national",emp:"25,000+",founded:"1960",age:"~66 yrs",owner:"Halle family (private, AZ)",angle:"National chain — but its Glenwood store is direct competitive context for the tire side of your automotive vertical. Know their pricing."},
+{name:"Gerber Collision & Glass",loc:"National (Glenwood shop)",cat:"Automotive",tier:"no",what:"National collision repair chain.",rev:"$3B+ (parent)",emp:"—",founded:"1937",age:"—",owner:"Boyd Group (TSX: BYD)",angle:"Public-company-owned. Its Glenwood shop is the corporate competitor to Nelson's — which strengthens the case for Nelson's as the independent worth owning."},
+{name:"Gateway RV Park",loc:"CR 106, Carbondale",cat:"Hospitality & RE",tier:"no",what:"19-site seasonal RV park on the Roaring Fork River, May–Oct.",rev:"~$150–300K",emp:"Camp hosts",founded:"—",age:"—",owner:"Town of Carbondale (municipal, run by Carbondale Rec)",angle:"Municipally owned — Parks & Rec runs it. Not for sale, ever. If RV/outdoor hospitality interests you, the private comp nearby is the Carbondale/Crystal River KOA."},
+
+{name:"Aspen Rent-All",loc:"Basalt",cat:"Events & Rentals",tier:"prime",st:"2 - Sent",what:"General equipment & tool rental serving the upper valley since 1967 — one half of the valley's rental duopoly with Roaring Fork Rentals.",rev:"~$2.5–4.5M rev · ~$1–1.5M EBITDA (est.)",emp:"1–10",founded:"1967",age:"~59 yrs",owner:"Beth Hoff Blackmer",angle:"Outreach sent. Team notes: only two rental houses in the valley, cheaper options too far away = a real moat; low Yelp ratings = operational upside. If the ~$1M+ EBITDA estimate is anywhere close, this is one of the best risk/reward names on the board."},
+{name:"Bishop Plumbing & Heating",loc:"Roaring Fork Valley",cat:"Home Services",tier:"prime",what:"Plumbing & heating contractor serving the RFV since 1965 — 61 years of brand and installed base.",rev:"~$7.5–10M rev · ~$1M EBITDA (est.)",emp:"11–50",founded:"1965",age:"~61 yrs",owner:"Kristin Davis (POC)",angle:"Essential-service royalty: six decades old, ~$1M EBITDA, recurring service on an enormous installed base. Team notes it as 'Pacific Sheet Metal economics at a cheaper premium.' Right size for the current playbook."},
+{name:"Luxury Estate Managers",loc:"Aspen",cat:"Property Management",tier:"prime",st:"2 - Sent",what:"High-end estate management + rentals in Aspen — wide service menu, season-proof (services on both ends of the calendar).",rev:"~$10M rev · ~$1.5–2.5M EBITDA (est.)",emp:"11–50",founded:"2007",age:"~19 yrs",owner:"Sarah Korpela",angle:"Outreach sent. Sticky ultra-high-net-worth client relationships, recurring management fees, and rental revenue on top. At ~$1.5–2.5M EBITDA this is second-vertical scale — could anchor a property-services platform."},
+{name:"Cornerstone Estate Group",loc:"Aspen",cat:"Property Management",tier:"look",what:"Aspen property/estate management founded 2013.",rev:"~$2.5–5M rev · ~$200–800K EBITDA (est.)",emp:"11–50",founded:"2013",age:"~13 yrs",owner:"Jeremy Assalone & Matthew Morris",angle:"Two-founder shop at tuck-in size — natural bolt-on if Luxury Estate Managers or Frias becomes the platform. Direct founder email on file."},
+{name:"Frias Property Mgmt",loc:"Aspen & Snowmass",cat:"Property Management",tier:"look",st:"2 - Sent",what:"One of Aspen's oldest property management firms (1974; merged with Aspen Classic Properties in 2000) — rentals + HOA/association services.",rev:"~$24M rev · ~$2–5M EBITDA (est.)",emp:"51–100",founded:"1974",age:"~52 yrs",owner:"Tim Clark",angle:"Outreach sent, and Bode knows Tim Clark's son — a genuinely warm path. At ~$24M revenue this is raise-scale, not cash-flow-fundable today, but it's the kind of platform the second-vertical raise exists for."},
+{name:"Epic Home Management",loc:"Aspen",cat:"Property Management",tier:"look",what:"Aspen home management & caretaking since 1993.",rev:"~$2–5.6M rev · ~$40–630K EBITDA (est.)",emp:"11–50",founded:"1993",age:"~33 yrs",owner:"Jacqueline Friedman & David Deep",angle:"33-year owner-operated home management book — succession-age founders and sticky recurring clients. Another natural piece of a property-services vertical map."},
+{name:"Ajax Electric",loc:"Roaring Fork Valley",cat:"Home Services",tier:"look",what:"Electrical contractor serving the RFV since 1983.",rev:"~$1–3M rev · ~$100–250K EBITDA (est.)",emp:"11–50",founded:"1983",age:"~43 yrs",owner:"Chet Feldman",angle:"43-year essential trade with the owner's direct email on file. Electrical pairs with plumbing/HVAC in any home-services roll-up — same customers, same dispatch economics."},
+{name:"Aspen Arborist",loc:"Aspen",cat:"Home Services",tier:"look",what:"Tree care & arborist services for Aspen properties.",rev:"~$1.2–2.4M rev · ~$120–360K EBITDA (est.)",emp:"1–10",founded:"~2016",age:"~10 yrs",owner:"Justin Hanson",angle:"Tree services is literally one of STM's named target categories. Small, owner-operated, direct email on file — a low-cost conversation to start."},
+{name:"Shaun's Towing",loc:"RFV + Front Range",cat:"Automotive",tier:"look",st:"2 - Sent",what:"Towing operation across the RFV plus Fort Collins/Estes Park.",rev:"~$460K+ rev (team suspects low) · ~$50–100K EBITDA (est.)",emp:"11–50",founded:"2007",age:"~19 yrs",owner:"Shaun Healy",angle:"Outreach sent. Obvious ATA synergy — towing feeds the shop and the shop feeds towing. Two flags: revenue estimate looks too low for the footprint (verify), and there was a 2018 class-action — diligence the legal history."},
+{name:"Cracks & Racks",loc:"Roaring Fork Valley",cat:"Automotive",tier:"look",what:"Windshield repair/replacement + rack installs since 2001.",rev:"~$1.2–2.4M rev · ~$75–300K EBITDA (est.)",emp:"1–10",founded:"2001",age:"~25 yrs",owner:"Scott V",angle:"Glass is insurance-paid, high-margin work ATA currently refers away. A tuck-in that plugs straight into the automotive vertical's existing customer flow."},
+{name:"Howards Last Chance Garage",loc:"Glenwood Springs",cat:"Automotive",tier:"look",what:"Long-established independent auto repair shop — currently listed for sale on BizBuySell.",rev:"~$400–600K rev (est.)",emp:"1–10",founded:"1990s",age:"~30 yrs",owner:"Howard Moglewer",angle:"Actively for sale — team notes it as expansion at a discount vs. Aspen pricing. Very small, but a listed deal means real P&Ls are available on request; cheap way to add Glenwood capacity to the auto vertical."},
+{name:"Napa El Jebel",loc:"El Jebel",cat:"Automotive",tier:"look",what:"NAPA Auto Parts store — same owner also holds the Rifle, Meeker, and Carbondale stores.",rev:"~$1.4–2.8M rev · ~$50–210K EBITDA (est., this store)",emp:"11–50",founded:"—",age:"—",owner:"Independent multi-store NAPA owner (name TBD)",angle:"A four-store parts group would be vertical integration for the auto roll-up — ATA is already a parts customer. Find the owner via the Carbondale store or NAPA's jobber network; the multi-store package is the interesting conversation."},
+{name:"Mr. Vac Cleaning & Restoration",loc:"Roaring Fork Valley",cat:"Home Services",tier:"look",st:"2 - Sent",what:"Cleaning + disaster restoration serving the RFV since 2002.",rev:"~$2–5M rev · ~$300K–1.2M EBITDA (est.)",emp:"11–50",founded:"2002",age:"~24 yrs",owner:"Jay Mencimer",angle:"Outreach sent. Restoration is insurance-paid and counter-cyclical — same thesis as Helpers in Basalt. If both conversations progress, that's a two-target restoration map."},
+{name:"Columbine Moving & Storage",loc:"Western Slope",cat:"Moving & Storage",tier:"look",what:"Moving & storage across most of the Western Slope since 1974.",rev:"~$3–5M rev · ~$700K–1M EBITDA (est.)",emp:"11–50",founded:"1974",age:"~52 yrs",owner:"Patrick Pelton (current owners since 2017)",angle:"Direct DDMS adjacency at one-quarter the price — a way to learn the moving vertical before (or instead of) the big check. Owners bought in 2017, so gauge appetite; 8–9 years is when first-time buyers start thinking about the next thing."},
+{name:"Greenzone Recycling",loc:"Silt",cat:"Waste & Septic",tier:"look",what:"Recycling operation in Silt since 2010.",rev:"~$2.5–4M rev (est.)",emp:"11–50",founded:"2010",age:"~16 yrs",owner:"Mike Lyon",angle:"Team notes: solid business, low competition, room to scale. Sits right next to the CSS/waste thesis — could be a starter position in the waste vertical at a fraction of CSS's $16M ask."},
+{name:"Eagle Crest Nursery",loc:"El Jebel",cat:"Home Services",tier:"look",what:"Garden center & nursery in El Jebel since 1997.",rev:"~$4–7.8M rev · ~$250–780K EBITDA (est.)",emp:"11–50",founded:"1997",age:"~29 yrs",owner:"Jim Geib",angle:"Seasonal but dominant mid-valley position with landscaping-trade customer flow. Real estate under it is worth checking — could be an OpCo/PropCo like Carbondale Car Care."},
+{name:"Innovative Painting Systems",loc:"Carbondale",cat:"Home Services",tier:"look",what:"Commercial/residential painting contractor since 2005.",rev:"~$3.75–4M rev · ~$550–600K EBITDA (est.)",emp:"11–50",founded:"2005",age:"~21 yrs",owner:"Dave Herrala",angle:"Team flagged an asking price around half of revenue — if real, that's ~1.3x EBITDA, which is either a bargain or a signal something's off. Worth requesting the listing details immediately to find out which."},
+{name:"Umbrella Roofing",loc:"Roaring Fork Valley",cat:"Home Services",tier:"look",what:"Roofing contractor serving the RFV since 2004.",rev:"~$5–10M rev · ~$190K–1.4M EBITDA (est.)",emp:"11–50",founded:"2004",age:"~22 yrs",owner:"Trevor Cannon",angle:"Roofing rides the same luxury-construction and insurance-repair spend as Epic Custom Glass. Wide EBITDA range means the first job is getting real numbers — but the size band fits the playbook."},
+{name:"Meyers & Co.",loc:"Roaring Fork Valley",cat:"Home Services",tier:"look",what:"Mechanical/HVAC + architectural metal contractor, ~45 years tenured, strong Aspen market share.",rev:"~$5–7.5M rev · ~$500–750K EBITDA (est.)",emp:"11–50",founded:"~1980",age:"~46 yrs",owner:"Mark Blodgett",angle:"Tenured, development-connected, and squarely in the mechanical-trades cluster with Bishop, Pacific, and Western R&H — enough names here to draw a genuine HVAC/mechanical vertical map."},
+{name:"Valley Valet",loc:"RFV + Vail",cat:"Automotive",tier:"look",what:"Valet operations across the RFV and Vail since ~1990.",rev:"— (est. not on file)",emp:"—",founded:"~1990",age:"~36 yrs",owner:"Juan (Bode's contact)",angle:"Warm intro sitting right there — Bode knows Juan directly (cell on file). Valet is labor-logistics, adjacent to Jay's Valet where Bode works; even if not a buy, it's market intel on the valley's valet economics."},
+{name:"Jay's Valet",loc:"RFV + Denver",cat:"Automotive",tier:"monitor",what:"Valet parking operator since 1970, RFV and Denver.",rev:"—",emp:"—",founded:"1970",age:"~56 yrs",owner:"Jay Mills",angle:"Bode works here — great inside vantage point — but team's read is Jay probably wouldn't sell. Keep as relationship + market intel, not a pursuit."},
+{name:"Paragon",loc:"RFV (national company)",cat:"Property Management",tier:"monitor",what:"National services company with an RFV presence; CFO contact on file.",rev:"~$6–7M rev · ~$500K–1M EBITDA (est., segment)",emp:"11–50 (local)",founded:"1996",age:"~30 yrs",owner:"Steve Rothman (CFO contact)",angle:"Team idea: carve out and run the Roaring Fork sector. Corporate carve-outs are conceptually harder than founder buyouts — interesting, but only if the CFO relationship opens the door on its own."},
+{name:"G.F. Woods Construction",loc:"Roaring Fork Valley",cat:"Construction",tier:"monitor",what:"Civil/general construction, ~2010 founding.",rev:"~$6–8M rev · ~$450–700K EBITDA (est.)",emp:"11–50",founded:"~2010",age:"~16 yrs",owner:"Greg Woods",angle:"Solid mid-size builder, but construction is project-based and cyclical — weaker fit with the essential-services recurring-revenue thesis. Monitor unless the services trades inside it are separable."},
+{name:"Stutsman Gerbaz Inc",loc:"Roaring Fork Valley",cat:"Construction",tier:"look",st:"2 - Sent",what:"Earthmoving/excavation contractor since 1960 — roughly 5% of Aspen's 2022 permit value.",rev:"~$11–13M rev (2023) · ~$1M EBITDA (est.)",emp:"11–50",founded:"1960",age:"~66 yrs",owner:"Shay Stutsman",angle:"Outreach sent. 66-year valley staple with quantified market share — excavation is the closest-to-essential construction trade (utilities, septic, driveways). EBITDA margin looks thin for the revenue; get actuals before excitement."},
+{name:"Hansen Construction",loc:"Roaring Fork Valley",cat:"Construction",tier:"monitor",what:"Established high-end general contractor since 1979.",rev:"~$20–25M rev · ~$1.5–3M EBITDA (est.)",emp:"51–100",founded:"1979",age:"~47 yrs",owner:"Steve Hansen",angle:"Big name, big operations — raise-scale and deeply keyed to Aspen's luxury build cycle. Wrong phase for STM today; revisit at the second-vertical raise if construction ever makes the thesis cut."},
+{name:"Shaw Construction",loc:"Statewide (Aspen branch)",cat:"Construction",tier:"no",what:"Statewide GC since 1962 — Aspen is a showcase branch, not the revenue engine.",rev:"~$25–32M rev · ~$5.5–8M EBITDA (est.)",emp:"51–100",founded:"1962",age:"~64 yrs",owner:"Sam Meyer (contact)",angle:"Statewide institutional GC — far outside the local-essential-services thesis in both size and structure. Pass."},
+{name:"Pacific Sheet Metal",loc:"Roaring Fork Valley",cat:"Home Services",tier:"monitor",what:"Sheet metal/HVAC fabricator since 1968 — a valley staple.",rev:"~$12–15M rev · ~$250K EBITDA (est.)",emp:"51–100",founded:"1968",age:"~58 yrs",owner:"Lowell Walter",angle:"Team calls it a staple with a stable model, but ~$250K EBITDA on $12M+ revenue is a ~2% margin — either the estimate is wrong or the business earns nothing. Monitor; only engage if real financials say otherwise."},
+{name:"Swedish Painting Co",loc:"Roaring Fork Valley",cat:"Home Services",tier:"monitor",what:"Painting contractor since 1994.",rev:"~$2–5M rev · ~$40–550K EBITDA (est.)",emp:"11–50",founded:"1994",age:"~32 yrs",owner:"Jon-David Reeves",angle:"Fine business, but Innovative Painting (with its possible bargain ask) is the more actionable painting name right now. Keep as the comp / second call."},
+{name:"Six Productions",loc:"Roaring Fork Valley",cat:"Events & Rentals",tier:"monitor",what:"AV/event production — 2022 Aspen merger of Alchemy AV Concert Systems and Colorado Audio Visual.",rev:"~$2–2.5M rev · ~$75–200K EBITDA (est.)",emp:"1–10",founded:"2022 (merger)",age:"~4 yrs",owner:"Michael Burns",angle:"Fresh merger — owners are building, not selling. But AV production bolts onto an events vertical if Bethel/Premier ever come together; keep the relationship warm."},
+{name:"Sopris AV",loc:"Carbondale",cat:"Events & Rentals",tier:"monitor",what:"New AV company founded 2023 — high growth, very early.",rev:"Too young for estimates",emp:"1–10",founded:"2023",age:"~3 yrs",owner:"Robert H",angle:"Team's note: could be an interesting equity or private-credit investment rather than a buyout. Too young to acquire; possibly a growth-capital conversation."},
+{name:"The Lighting Studio",loc:"Aspen",cat:"Home Services",tier:"monitor",what:"Lighting design/showroom in Aspen since ~1994.",rev:"~$1.8–2.5M rev · ~$40–360K EBITDA (est.)",emp:"11–50",founded:"1994?",age:"~32 yrs",owner:"Rick Ortega",angle:"Design-adjacent retail tied to construction spend — less essential-service than the trades. Monitor."},
+{name:"Roxy's Market",loc:"Aspen",cat:"Food & Retail",tier:"monitor",what:"Aspen specialty market & catering since 2009.",rev:"~$3–5.5M rev · ~$60–500K EBITDA (est.)",emp:"11–50",founded:"2009",age:"~17 yrs",owner:"Roxy Lawler",angle:"Grocery margins are brutal and it's outside the services thesis. Monitor only."},
+{name:"Daily Bottle Shop",loc:"Snowmass",cat:"Food & Retail",tier:"monitor",what:"Snowmass bottle shop dating to 1967.",rev:"—",emp:"1–10",founded:"1967",age:"~59 yrs",owner:"Reed Lewis",angle:"Team says might be too small but potential — liquor licenses in Snowmass are scarce assets. Low priority."},
+{name:"Goofballs Party Store",loc:"Glenwood Springs",cat:"Events & Rentals",tier:"monitor",what:"Small party supply store.",rev:"Very small",emp:"1–5",founded:"—",age:"—",owner:"—",angle:"Extremely small, but team notes high lateral fit if a party-services vertical forms — a retail front-end for Bethel/Premier rental ops. Only relevant post-platform."},
+{name:"Woody Creek Outdoors",loc:"Aspen & Snowmass",cat:"Property Management",tier:"monitor",what:"Outdoor property services founded 2018.",rev:"—",emp:"1–10",founded:"2018",age:"~8 yrs",owner:"Garth Holbrook",angle:"Team: probably too small but looks cheap and scalable. Park it; revisit if a property-services platform forms."},
+{name:"Roaring Fork Building Specialties",loc:"Roaring Fork Valley",cat:"Home Services",tier:"monitor",what:"Building specialties supplier/installer.",rev:"Small",emp:"—",founded:"—",age:"—",owner:"Lezlie (POC)",angle:"Team notes it as small. Contact on file if a construction-services vertical ever needs it."},
+{name:"Gore Range Landscaping",loc:"Vail",cat:"Home Services",tier:"monitor",what:"Vail landscaping company since 1989.",rev:"—",emp:"11–50",founded:"1989",age:"~37 yrs",owner:"Dave Probst",angle:"Slightly small per the team, and Vail is outside the core RFV footprint. Monitor as a comp for any landscaping/tree-services move."},
+{name:"Vail Stables",loc:"Vail",cat:"Hospitality & RE",tier:"monitor",what:"Horseback riding operation since 1979.",rev:"~$3–5M rev (est.)",emp:"11–50",founded:"1979",age:"~47 yrs",owner:"—",angle:"Team's own read: very tight margins from horse upkeep. Charming, not compounding. Monitor at most."},
+{name:"Innovative Business Systems",loc:"—",cat:"Business Services",tier:"verify",st:"1 - In Contact",what:"Active conversation per Airtable — but the record has no financials, location, or contact details.",rev:"—",emp:"—",founded:"—",age:"—",owner:"—",angle:"This is your only '1 - In Contact' record and it's empty. Whoever owns this conversation (Bode? Charlie?) should backfill the Airtable record — what the company does, who the contact is, and where it stands."},
+{name:"Mountain Pub + Brewing Facility (BizBuySell)",loc:"Mountains, CO (confidential listing)",cat:"Food & Retail",tier:"verify",what:"Confidential BizBuySell listing: profitable mountain pub with optional brewing facility.",rev:"See listing",emp:"—",founded:"—",age:"—",owner:"Via broker",angle:"Listing URL is in the Airtable record. F&B is off-thesis, so clarify: is this a real interest or a browse? If real, request the CIM through the broker before it goes stale."},
+{name:"Sherwin-Williams Paint Store AABC",loc:"Aspen Airport Business Center",cat:"Distribution & Supply",tier:"no",what:"Corporate Sherwin-Williams paint store at the AABC.",rev:"~$3–5M rev · ~$100–500K EBITDA (est.)",emp:"1–10",founded:"—",age:"—",owner:"Corporate (SHW); Skyler C. Schmidt is store contact",angle:"Company-owned chain store — not acquirable. Useful only as a demand signal for the valley's paint/coatings spend (relevant to the painting targets)."},
+{name:"Napa Glenwood",loc:"Glenwood Springs",cat:"Automotive",tier:"monitor",what:"NAPA Auto Parts store, Glenwood.",rev:"~$900K–1.2M rev · ~$50–120K EBITDA (est.)",emp:"11–50",founded:"—",age:"—",owner:"Ron Gair",angle:"Separate owner from the El Jebel four-store group. Too small alone, but relevant if a parts-distribution play forms around the El Jebel conversation."},
+{name:"Alpine Bank",loc:"Roaring Fork Valley (statewide)",cat:"Financial",tier:"no",what:"Colorado community bank founded 1973 — ~$2.1B in deposits.",rev:"~$60–80M rev · ~$22.5–27.5M EBITDA (est.)",emp:"100+",founded:"1973",age:"~53 yrs",owner:"Raymond T. Baker (chairman)",angle:"Obviously not a target — but absolutely a relationship: Alpine is the local lender most likely to bank STM's acquisitions. Belongs in the banking Rolodex, not the pipeline."},
+{name:"Clark's Market",loc:"Aspen & Snowmass",cat:"Food & Retail",tier:"no",what:"Family grocery chain since 1978, multiple stores.",rev:"~$32–40M rev · ~$1–5M EBITDA (est.)",emp:"100+",founded:"1978",age:"~48 yrs",owner:"Tom Clark Jr.",angle:"Team's own call: likely too big, tight margins, family name. 'Could be fun long term' — file under someday/maybe, not pipeline."}
+];
+
+const CONTACTS = {
+"Mountain Pest Control":{person:"Chris & Becky Harvey (owners)",phone:"(970) 945-5942",email:"chris@mountainpest.com"},
+"Nelson's Auto Body":{person:"Scott Nelson (GM, son of founder Al Nelson) — right first call",phone:"(970) 945-6999",email:"scott@nelsonsautobody.com"},
+"Epic Custom Glass":{person:"Shaun & Christy Spencer (owners) — ask for Shaun",phone:"(970) 947-9456",email:"office@epiccustomglass.com"},
+"B&R Septic & Drain":{person:"Linda & Roger Maynard (owners) — Linda answers the office line",phone:"(970) 963-3814 · (970) 920-2059",email:"brseptic@aol.com"},
+"A&M Auto & Alignment":{person:"Owner not public — pull registered agent via CO SoS search on 'A&M Auto and Alignment LP'; or have Charlie stop by",phone:"(970) 279-5081"},
+"Bethel Party Rentals":{person:"Martin Herrera & Jefferson Cardoso (co-founders)",phone:"(970) 947-9700",note:"Reported email format: first-initial@bethelpartyrentals.com (m@ / j@) — UNVERIFIED, confirm before sending"},
+"Premier Party Rental":{person:"Eric Hunter (owner/partner), Mike Smith (partner) — warm intro through GM Kayli Pace",phone:"(970) 963-8368 (963-TENT)",email:"kayli@premierpartyrental.net"},
+"Ajax Pool & Spa":{person:"Patrick & Juliet 'Jacuzzi Julie' Phelps (owners) — Julie works the showroom floor",phone:"(970) 279-5253",email:"jacuzzijulie@ajaxpool.net"},
+"Western Refrigeration & Heating":{person:"Todd Brewer (owner since 2019, with Jill) — next door to Ajax; one Basalt trip covers both",phone:"(970) 927-3873",email:"todd@westernrh.com"},
+"Basalt Mini Storage":{person:"Owner behind LLC — CO SoS lookup on 'Basalt Mini Storage LLC'; office manager is the intro",phone:"(970) 927-3700 · Office M–F 9:00–4:30"},
+"Colorado Chimney & Duct Works":{person:"John Eaton (president, JT Eaton Enterprises Inc.); Teresa Eaton (VP) — John is on LinkedIn",phone:"(970) 927-0452 · (970) 963-3174"},
+"Aspen Overhead Door":{person:"Owner not public — CO SoS lookup on 'Aspen Overhead Door Co Inc'",phone:"(970) 963-9051 · (970) 927-0908"},
+"Helpers Disaster Restoration":{person:"Red Cunningham (owner/mgr) & Don Van Devander (owner/partner) — Red is active on LinkedIn",phone:"(970) 927-3600",note:"Email domain is helpers.solutions — likely red@helpers.solutions, UNVERIFIED"},
+"Alpine Tire Co":{person:"Paul Bartsch (owner; also owns Avon Auto & Truck) — reachable via either shop, avonautoandtruck.com",phone:"(970) 945-6662 (Glenwood)"},
+"Aspen Rent-All":{person:"Beth Hoff Blackmer (owner)",email:"bethhoffblackmer@gmail.com"},
+"Bishop Plumbing & Heating":{person:"Kristin Davis",email:"kristin@bishopplumbing247.com"},
+"Luxury Estate Managers":{person:"Sarah Korpela (owner)",email:"sarah@luxuryEMA.com"},
+"Cornerstone Estate Group":{person:"Jeremy Assalone (co-founder, with Matthew Morris)",email:"jeremy@cornerstoneaspen.com"},
+"Frias Property Mgmt":{person:"Tim Clark — Bode knows his son; ask for the warm intro first",email:"tim@friasproperties.com"},
+"Epic Home Management":{person:"Jacqueline Friedman & David Deep (owners)"},
+"Ajax Electric":{person:"Chet Feldman (owner)",email:"chet@ajaxelectricaspen.com"},
+"Aspen Arborist":{person:"Justin Hanson (owner)",email:"aspenarborist@gmail.com"},
+"Shaun's Towing":{person:"Shaun Healy (owner)",email:"ShaunsTowing@gmail.com"},
+"Roaring Fork Rentals":{person:"Jeffery Orosz (owner)"},
+"Mr. Vac Cleaning & Restoration":{person:"Jay Mencimer (owner)",email:"jay@mrvac.net"},
+"Columbine Moving & Storage":{person:"Patrick Pelton",email:"ppelton@columbinemoving.com"},
+"Greenzone Recycling":{person:"Mike Lyon (owner)"},
+"Eagle Crest Nursery":{person:"Jim Geib (owner)"},
+"Innovative Painting Systems":{person:"Dave Herrala (owner) — active on LinkedIn (in/david-herrala-bb892545)"},
+"Umbrella Roofing":{person:"Trevor Cannon (owner)"},
+"Meyers & Co.":{person:"Mark Blodgett",email:"mblodgett@myersandco.com"},
+"Valley Valet":{person:"Juan — Bode's direct contact",phone:"(970) 310-9943"},
+"Jay's Valet":{person:"Jay Mills (owner) — Bode works here",email:"Jay@jaysvalet.com"},
+"Paragon":{person:"Steve Rothman (CFO)",email:"steven.rothman@paragon.io"},
+"G.F. Woods Construction":{person:"Greg Woods (owner)",email:"greg@gfwoods.com"},
+"Stutsman Gerbaz Inc":{person:"Shay Stutsman",email:"shay@sgearthmoving.com"},
+"Hansen Construction":{person:"Steve Hansen (owner)",email:"shansen@hansenconst.com"},
+"Shaw Construction":{person:"Sam Meyer",email:"sammeyer@shawconstruction.net"},
+"Pacific Sheet Metal":{person:"Lowell Walter",email:"lowellwalter@pacificsheetmetal.net"},
+"Swedish Painting Co":{person:"Jon-David Reeves (owner)"},
+"Six Productions":{person:"Michael Burns (owner)",email:"michael@six.live"},
+"Sopris AV":{person:"Robert H (founder)",email:"robert@soprisav.com"},
+"The Lighting Studio":{person:"Rick Ortega"},
+"Roxy's Market":{person:"Roxy Lawler (owner)"},
+"Daily Bottle Shop":{person:"Reed Lewis"},
+"Woody Creek Outdoors":{person:"Garth Holbrook (owner)"},
+"Roaring Fork Building Specialties":{person:"Lezlie",email:"lezlie@roaringforkbuilding.com"},
+"Gore Range Landscaping":{person:"Dave Probst (owner)"},
+"Napa Glenwood":{person:"Ron Gair"},
+"Sherwin-Williams Paint Store AABC":{person:"Skyler C. Schmidt (store contact)"},
+"Clark's Market":{person:"Tom Clark Jr.",email:"tclark@clarksmarket.com"},
+"Alpine Bank":{person:"Raymond T. Baker (chairman) — relationship target, not acquisition"}
+};
+
+const CATS = [...new Set(DATA.map(d=>d.cat))].sort();
+let state = {tier:null, cat:null, q:""};
+
+function tallyHTML(){
+  const counts = {all:DATA.length};
+  Object.keys(TIERS).forEach(t=>counts[t]=DATA.filter(d=>d.tier===t).length);
+  let html = `<button data-tier="" class="${state.tier===null?'on':''}"><span class="num">${counts.all}</span><span class="lbl"><span class="dot" style="background:var(--ink)"></span>All Sighted</span></button>`;
+  for(const [k,v] of Object.entries(TIERS)){
+    html += `<button data-tier="${k}" class="${state.tier===k?'on':''}"><span class="num">${counts[k]}</span><span class="lbl"><span class="dot" style="background:${v.color}"></span>${v.label}</span></button>`;
+  }
+  return html;
+}
+function chipsHTML(){
+  return CATS.map(c=>`<button class="chip ${state.cat===c?'on':''}" data-cat="${c}">${c}</button>`).join("");
+}
+function factsHTML(d){
+  const est = v => v.startsWith("~") ? `${v} <span class="est">est.</span>` : v;
+  return `
+  <div class="fact"><div class="k">Revenue</div><div class="v">${est(d.rev)}</div></div>
+  <div class="fact"><div class="k">Employees</div><div class="v">${d.emp}</div></div>
+  <div class="fact"><div class="k">Founded</div><div class="v">${d.founded}</div></div>
+  <div class="fact"><div class="k">Age</div><div class="v">${d.age}</div></div>
+  <div class="fact" style="grid-column:1/-1"><div class="k">Ownership</div><div class="v">${d.owner}</div></div>`;
+}
+function contactHTML(d){
+  const c = CONTACTS[d.name];
+  if(!c) return "";
+  let rows = `<span class="ck">Contact</span>${c.person}<br>☎ ${c.phone}`;
+  if(c.email) rows += `<br>✉ <a href="mailto:${c.email}">${c.email}</a>`;
+  if(c.note) rows += `<br><span class="unv">⚠ ${c.note}</span>`;
+  return `<div class="contact">${rows}</div>`;
+}
+function cardHTML(d){
+  const t = TIERS[d.tier];
+  return `<article class="card" data-tier="${d.tier}">
+    <div class="card-top">
+      <div><h2>${d.name}</h2><div class="loc">${d.loc}</div></div>
+      <span class="tier-chip ${t.cls}">${t.label}</span>
+    </div>
+    <span class="cat-tag">${d.cat}</span>
+    <p class="what">${d.what}</p>
+    <div class="facts">${factsHTML(d)}</div>
+    ${contactHTML(d)}
+    <p class="angle"><b>STM angle:</b> ${d.angle}</p>
+  </article>`;
+}
+const ORDER = ["prime","look","monitor","verify","no"];
+function render(){
+  document.getElementById("tally").innerHTML = tallyHTML();
+  document.getElementById("catChips").innerHTML = chipsHTML();
+  const q = state.q.toLowerCase();
+  let rows = DATA.filter(d=>
+    (state.tier===null || d.tier===state.tier) &&
+    (state.cat===null || d.cat===state.cat) &&
+    (!q || (d.name+" "+d.loc+" "+d.what+" "+d.owner+" "+d.cat+" "+d.angle+" "+(CONTACTS[d.name]?CONTACTS[d.name].person+" "+CONTACTS[d.name].phone+" "+(CONTACTS[d.name].email||""):"")).toLowerCase().includes(q))
+  );
+  rows.sort((a,b)=>ORDER.indexOf(a.tier)-ORDER.indexOf(b.tier) || a.name.localeCompare(b.name));
+  document.getElementById("grid").innerHTML = rows.map(cardHTML).join("") || `<p style="font-family:var(--mono);color:var(--ink-soft)">No matches. Clear a filter or broaden the search.</p>`;
+  document.getElementById("countLine").textContent = `SHOWING ${rows.length} OF ${DATA.length} BUSINESSES` + (state.tier? ` · TIER: ${TIERS[state.tier].label.toUpperCase()}`:"") + (state.cat? ` · CATEGORY: ${state.cat.toUpperCase()}`:"");
+  document.querySelectorAll("#tally button").forEach(b=>b.onclick=()=>{const t=b.dataset.tier; state.tier = t===""?null:(state.tier===t?null:t); render();});
+  document.querySelectorAll("#catChips .chip").forEach(b=>b.onclick=()=>{const c=b.dataset.cat; state.cat = state.cat===c?null:c; render();});
+}
+document.getElementById("q").addEventListener("input",e=>{state.q=e.target.value; render();});
+render();
+</script>
+</body>
+</html>
